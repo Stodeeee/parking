@@ -61,4 +61,18 @@ public class ParkingTests {
         long sum = inspector.checkTimeForPayment(time);
         assertEquals(2280, sum);
     }
+    @Test
+    public void testSecondsDailyParking() {
+        Duration time = Duration.ofMinutes(1500);
+        Inspector inspector = new Inspector();
+        long sum = inspector.checkTimeForPayment(time);
+        assertEquals(1300, sum);
+    }
+    @Test
+    public void testSecondssDailyParking() {
+        Duration time = Duration.ofMinutes(2820);
+        Inspector inspector = new Inspector();
+        long sum = inspector.checkTimeForPayment(time);
+        assertEquals(2280, sum);
+    }
 }

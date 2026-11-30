@@ -11,7 +11,7 @@ public class Tariff {
         for (long h = 1; h <= hours; h++) {
             sum += hourPrice(h);
         }
-        return Math.min(sum, 1200);
+        return Math.min(sum, dayPrice(days.days() + 1));
     }
     public static long tariffForDaily(Day days){
         long sum = 0;

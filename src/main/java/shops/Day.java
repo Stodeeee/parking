@@ -17,5 +17,4 @@ public class Day {
     public long totalHours()   { return duration.toHours(); }
     public long totalMinutes() { return duration.toMinutes(); }
     public long totalSeconds() { return duration.getSeconds(); }
-    public long totalMillis()  { return duration.toMillis(); }
 }
