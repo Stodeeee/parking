@@ -1,31 +1,33 @@
 package shops;
 
-public class Tariff {
-
-    public static long calculationSum(Day days){
-        long hours = days.hours();
-        if (days.minutes() > 0 || days.seconds() > 0) {
-            hours++;
-        }
-        long sum = 0;
-        for (long h = 1; h <= hours; h++) {
-            sum += hourPrice(h);
-        }
-        return Math.min(sum, dayPrice(days.days() + 1));
-    }
-    public static long tariffForDaily(Day days){
-        long sum = 0;
-        for(long d = 1; d <= days.totalDays(); d++){
-            sum += dayPrice(d);
-        }
-        return sum;
+public class Tariff implements Pricing {
+    private final HourPrices hourPrices;
+    public Tariff(HourPrices hourPrices) {
+        this.hourPrices = hourPrices;
     }
 
-    public static long hourPrice(long h){
-        return Math.max(100 - 5 * (h - 1), 50);
+    @Override
+    public Money price(ParkingTime parkingTime){
+        return currentDayPrice(parkingTime).plus(fullDaysPrice(parkingTime));
     }
 
-    public static long dayPrice(long d){
-        return Math.round(1200 * Math.pow(0.9, d - 1));
+    private Money currentDayPrice(ParkingTime d){
+        Money money = Money.dollar(0);
+        for (long h = 1; h <= d.paidHours(); h++) {
+            money = money.plus(hourPrices.price(h));
+        }
+        return money.min(dayPrice(d.currentDayNumber()));
+    }
+
+    private Money fullDaysPrice(ParkingTime days){
+        Money money = Money.dollar(0);
+        for(long d = 1; d <= days.fullDays(); d++){
+            money = money.plus(dayPrice(d));
+        }
+        return money;
+    }
+
+    private Money dayPrice(long d){
+        return Money.dollar(1200).times(Math.pow(0.9, d - 1));
     }
 }

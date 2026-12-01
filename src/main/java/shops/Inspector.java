@@ -1,19 +1,15 @@
 package shops;
 
-import java.time.Duration;
-
-import static shops.Tariff.calculationSum;
-import static shops.Tariff.tariffForDaily;
-
 public class Inspector {
-    private final int PAID_TIME = 15;
+    private final Pricing tariff;
 
-    public long checkTimeForPayment(Duration time){
-        Day d = new Day(time);
-        long sum = 0;
-        if (d.totalMinutes() > PAID_TIME) {
-            sum = calculationSum(d) + tariffForDaily(d);
+    public Inspector(Pricing tariff){
+        this.tariff = tariff;
+    }
+    public Money checkPayment(ParkingTime parkingTime){
+        if(!parkingTime.isPaid()){
+           return Money.dollar(0);
         }
-        return sum;
+        return tariff.price(parkingTime);
     }
 }
