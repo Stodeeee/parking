@@ -1,93 +1,85 @@
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import shops.*;
-
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ParkingTests {
-    @Test
-    public void testJustParking() {
-        ParkingTime time = new ParkingTime(Duration.ZERO);
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(0, sum);
+
+    @Nested
+    @DisplayName("Обычный тариф: по часам")
+    class RegularHourTariff{
+
+        @ParameterizedTest(name = "{0} min-> {1}")
+        @CsvSource({
+                "0, 0",
+                "15, 0",
+                "16, 100",
+                "60, 100",
+                "61, 195",
+                "120, 195",
+                "660, 825",
+                "720, 875",
+                "725, 925",
+                "1080, 1175"
+        })
+        public void test_hourly_rate_price(long timeParking, long amount){
+            //Given
+            ParkingTime time = new ParkingTime(Duration.ofMinutes(timeParking));
+            Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
+            //When
+            Money result =  inspector.checkPayment(time);
+            //Then
+            assertEquals(Money.dollar(amount),result);
+        }
     }
-    @Test
-    public void testFreeBorderParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(15));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(0, sum);
+
+    @Nested
+    @DisplayName("Обычный тариф: сутки")
+    class RegularDailyTariff{
+        @ParameterizedTest(name = "{0} min-> {1}")
+        @CsvSource({
+                "1140, 1200",
+                "1300, 1200",
+                "1440, 1200",
+                "1441, 1300",
+                "1500, 1300",
+                "2880, 2280",
+                "2900, 2380"
+        })
+        public  void test_daily_rate_price(long timeParking, long amount){
+            //Given
+            ParkingTime time = new ParkingTime(Duration.ofMinutes(timeParking));
+            Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
+            //When
+            Money result =  inspector.checkPayment(time);
+            //Then
+            assertEquals(Money.dollar(amount), result);
+        }
     }
-    @Test
-    public void testPaidParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(16));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(100, sum);
-    }
-    @Test
-    public void testAfterFirstHourParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(61));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(195, sum);
-    }
-    @Test
-    public void testLimitHourParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(660));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(825, sum);
-    }
-    @Test
-    public void testDailyMaxSumParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(1140));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(1200, sum);
-    }
-    @Test
-    public void testDailyParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(1440));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(1200, sum);
-    }
-    @Test
-    public void testSecondDailyMaxParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(2880));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(2280, sum);
-    }
-    @Test
-    public void testSecondsDailyParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(1500));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(1300, sum);
-    }
-    @Test
-    public void testDailyLimitPlusMinuteParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(2829));
-        Inspector inspector = new Inspector(new Tariff(new RegularHourPrices()));
-        long sum = inspector.checkPayment(time);
-        assertEquals(2280, sum);
-    }
-    @Test
-    public void testSubParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(30));
-        Inspector subscriber = new Inspector(new Tariff(new SubscriptionHourPrices(new RegularHourPrices())));
-        long sum = subscriber.checkPayment(time);
-        assertEquals(90, sum);
-    }
-    @Test
-    public void testSecSubParking() {
-        ParkingTime time = new ParkingTime(Duration.ofMinutes(61));
-        Inspector subscriber = new Inspector(new Tariff(new SubscriptionHourPrices(new RegularHourPrices())));
-        long sum = subscriber.checkPayment(time);
-        assertEquals(176, sum);
+
+    @Nested
+    @DisplayName("Абонентский тариф")
+    class SubscriptionTariff{
+        @ParameterizedTest(name = "{0} min-> {1}")
+        @CsvSource({
+                "0, 0",
+                "16, 90",
+                "61, 176",
+                "1440, 1200"
+        })
+        public  void test_hour_sub_rate_price(long timeParking, long amount){
+            //Given
+            ParkingTime time = new ParkingTime(Duration.ofMinutes(timeParking));
+            Inspector inspector = new Inspector(new Tariff(new SubscriptionHourPrices(new RegularHourPrices())));
+            //When
+            Money result =  inspector.checkPayment(time);
+            //Then
+            assertEquals(Money.dollar(amount),result);
+        }
     }
 }

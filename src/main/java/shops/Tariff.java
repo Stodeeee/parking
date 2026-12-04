@@ -1,5 +1,8 @@
 package shops;
 
+import static shops.ParkingRules.PRICE_OF_DAY;
+import static shops.ParkingRules.RATE_PER_DAY;
+
 public class Tariff implements Pricing {
     private final HourPrices hourPrices;
     public Tariff(HourPrices hourPrices) {
@@ -11,23 +14,26 @@ public class Tariff implements Pricing {
         return currentDayPrice(parkingTime).plus(fullDaysPrice(parkingTime));
     }
 
-    private Money currentDayPrice(ParkingTime d){
+    private Money currentDayPrice(ParkingTime parkingTime){
         Money money = Money.dollar(0);
-        for (long h = 1; h <= d.paidHours(); h++) {
+        for (long h = 1; h <= parkingTime.paidHours(); h++) {
             money = money.plus(hourPrices.price(h));
         }
-        return money.min(dayPrice(d.currentDayNumber()));
+        return money.min(dayPrice(parkingTime.currentDayNumber()));
     }
 
-    private Money fullDaysPrice(ParkingTime days){
+    private Money fullDaysPrice(ParkingTime parkingTime){
         Money money = Money.dollar(0);
-        for(long d = 1; d <= days.fullDays(); d++){
-            money = money.plus(dayPrice(d));
+        for(long days = 1; days <= parkingTime.fullDays(); days++){
+            money = money.plus(dayPrice(days));
         }
         return money;
     }
-
     private Money dayPrice(long d){
-        return Money.dollar(1200).times(Math.pow(0.9, d - 1));
+        Money money = Money.dollar(PRICE_OF_DAY);
+        return money.times(saleDay(d));
+    }
+    private double saleDay(long d){
+        return Math.pow(RATE_PER_DAY, d - 1);
     }
 }

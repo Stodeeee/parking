@@ -1,13 +1,15 @@
 package shops;
 
 import java.time.Duration;
-
+import static shops.ParkingRules.PAID_TIME;
 
 public class ParkingTime {
     private final Duration duration;
-    private static final int PAID_TIME = 15;
 
     public ParkingTime(Duration duration) {
+        if(duration.isNegative()) {
+            throw new IllegalArgumentException("Duration cannot be negative");
+        }
         this.duration = duration;
     }
     private long days()    { return duration.toDaysPart(); }
@@ -18,16 +20,17 @@ public class ParkingTime {
     private long totalMinutes() { return duration.toMinutes(); }
 
     public boolean isPaid() {
-        ParkingTime d = new ParkingTime(this.duration);
-        return d.totalMinutes() > PAID_TIME;}
+        ParkingTime timeParking = this;
+        return timeParking.totalMinutes() > PAID_TIME;}
 
     public long paidHours() {
-        long l = this.hours();
+        long hours = this.hours();
         if (this.minutes() > 0 || this.seconds() > 0) {
-           l += 1;
+            hours += 1;
         }
-        return l;
+        return hours;
     }
+
     public long currentDayNumber() {return this.days() + 1;}
     public long fullDays() {return this.totalDays();}
 }

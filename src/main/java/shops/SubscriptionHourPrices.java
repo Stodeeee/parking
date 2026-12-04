@@ -1,14 +1,15 @@
 package shops;
 
+import static shops.ParkingRules.SUB_DISCOUNT;
+
 public class SubscriptionHourPrices implements HourPrices {
     private final HourPrices basePrices;
-    public SubscriptionHourPrices(HourPrices basePrices) {
-        this.basePrices = basePrices;
-    }
-
+    public SubscriptionHourPrices(HourPrices basePrices)
+    {this.basePrices = basePrices;}
 
     @Override
     public Money price(long hour) {
-        return basePrices.price(hour).times(0.9);
+        Money price = basePrices.price(hour);
+        return price.times(SUB_DISCOUNT);
     }
 }

@@ -1,15 +1,15 @@
 package shops;
 
 public class Inspector {
-    private final Pricing tariff;
+    private final Pricing pricing;
 
-    public Inspector(Pricing tariff){
-        this.tariff = tariff;
+    public Inspector(Pricing pricing){
+        this.pricing = pricing;
     }
     public Money checkPayment(ParkingTime parkingTime){
         if(!parkingTime.isPaid()){
-           return Money.dollar(0);
+            return Money.dollar(0);
         }
-        return tariff.price(parkingTime);
+        return pricing.price(parkingTime);
     }
 }
